@@ -9,13 +9,21 @@ const window_height = virtual_height * window_scale;
 const tile_size = 8;
 const tiles_amount = virtual_width / tile_size;
 
-const VisionMap = [tiles_amount][tiles_amount]bool;
+const VisionMap = [tiles_amount][tiles_amount]bool; // true == visible
+
+const Direction = enum {
+    up,
+    left,
+    down,
+    right,
+};
 
 const Rover = struct {
     x: u8,
     y: u8,
     battery: i8,
     direction: Direction,
+    vision_map: VisionMap,
 
     fn move(self: *Rover, direction: Direction) void {
         self.direction = direction;
@@ -35,23 +43,54 @@ const Rover = struct {
         }
     }
 
-    fn scan(self: Rover, vision_map: VisionMap) void {
-        vision_map[self.x][self.y] = true;
+    fn scan(self: *Rover) void {
+        self.vision_map = @splat(@splat(false)); // reset the map
+        self.vision_map[self.x][self.y] = true; // make origin of scan visible
 
-        switch (self.direction) {
-            .up => {},
-            .left => {},
-            .down => {},
-            .right => {},
+        // How can optimize this?
+        for (self.vision_map, 0..) |column, x| {
+            for (column, 0..) |_, y| {
+                switch (self.direction) {
+                    .up => {
+                        if (y < self.y) {
+                            const diff = self.y - y;
+
+                            if (x >= self.x -| diff and x <= self.x + diff) {
+                                self.vision_map[x][y] = true;
+                            }
+                        }
+                    },
+                    .left => {
+                        if (x < self.x) {
+                            const diff = self.x - x;
+
+                            if (y >= self.y -| diff and y <= self.y + diff) {
+                                self.vision_map[x][y] = true;
+                            }
+                        }
+                    },
+                    .down => {
+                        if (y > self.y) {
+                            const diff = y - self.y;
+
+                            if (x >= self.x -| diff and x <= self.x + diff) {
+                                self.vision_map[x][y] = true;
+                            }
+                        }
+                    },
+                    .right => {
+                        if (x > self.x) {
+                            const diff = x - self.x;
+
+                            if (y >= self.y -| diff and y <= self.y + diff) {
+                                self.vision_map[x][y] = true;
+                            }
+                        }
+                    },
+                }
+            }
         }
     }
-};
-
-const Direction = enum {
-    up,
-    left,
-    down,
-    right,
 };
 
 pub fn main() void {
@@ -67,6 +106,7 @@ pub fn main() void {
         .y = 8,
         .battery = 100,
         .direction = .up,
+        .vision_map = @splat(@splat(false)),
     };
 
     while (!rl.WindowShouldClose()) {
@@ -75,8 +115,15 @@ pub fn main() void {
         {
             rl.BeginTextureMode(render_texture);
             defer rl.EndTextureMode();
-            rl.ClearBackground(rl.GREEN);
-            rl.DrawRectangle(rover.x * 8, rover.y * 8, 8, 8, rl.WHITE);
+            rl.ClearBackground(rl.RED);
+            rl.DrawRectangle(rover.x * 8, rover.y * 8, 8, 8, rl.GREEN);
+            for (rover.vision_map, 0..) |column, x| {
+                for (column, 0..) |cell, y| {
+                    if (!cell) {
+                        rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.WHITE);
+                    }
+                }
+            }
         }
 
         rl.BeginDrawing();
@@ -107,6 +154,6 @@ fn handleControls(rover: *Rover) void {
     }
 
     if (rl.IsKeyPressed(rl.KEY_SPACE)) {
-        // rover.scan();
+        rover.scan();
     }
 }
