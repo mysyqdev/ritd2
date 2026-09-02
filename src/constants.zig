@@ -1,0 +1,7 @@
+pub const virtual_width = 128;
+pub const virtual_height = 128;
+pub const window_scale = 6;
+pub const window_width = virtual_width * window_scale;
+pub const window_height = virtual_height * window_scale;
+pub const tile_size = 8;
+pub const tiles_amount = virtual_width / tile_size;

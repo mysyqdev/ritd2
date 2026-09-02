@@ -19,12 +19,29 @@ pub fn build(b: *std.Build) !void {
         }
     }
 
-    var exe_mod: *std.Build.Module = undefined;
+    // var exe_mod: *std.Build.Module = undefined;
 
-    exe_mod = b.createModule(.{
+    const const_mod = b.addModule("constants", .{
+        .root_source_file = b.path("src/constants.zig"),
+        .target = target,
+    });
+
+    const rover_mod = b.addModule("rover", .{
+        .root_source_file = b.path("src/Rover.zig"),
+        .imports = &.{
+            .{ .name = "constants", .module = const_mod },
+        },
+        .target = target,
+    });
+
+    var exe_mod = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
+        .imports = &.{
+            .{ .name = "constants", .module = const_mod },
+            .{ .name = "rover", .module = rover_mod },
+        },
     });
     exe_mod.addImport("raylib", raylib_dep.module("raylib"));
 
