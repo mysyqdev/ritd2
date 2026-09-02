@@ -6,11 +6,45 @@ const virtual_height = 128;
 const window_scale = 6;
 const window_width = virtual_width * window_scale;
 const window_height = virtual_height * window_scale;
+const tile_size = 8;
+const tiles_amount = virtual_width / tile_size;
+
+const VisionMap = [tiles_amount][tiles_amount]bool;
 
 const Rover = struct {
     x: u8,
     y: u8,
+    battery: i8,
     direction: Direction,
+
+    fn move(self: *Rover, direction: Direction) void {
+        self.direction = direction;
+        switch (self.direction) {
+            .up => if (self.y > 0) {
+                self.y -= 1;
+            },
+            .left => if (self.x > 0) {
+                self.x -= 1;
+            },
+            .down => if (self.y < 15) {
+                self.y += 1;
+            },
+            .right => if (self.x < 15) {
+                self.x += 1;
+            },
+        }
+    }
+
+    fn scan(self: Rover, vision_map: VisionMap) void {
+        vision_map[self.x][self.y] = true;
+
+        switch (self.direction) {
+            .up => {},
+            .left => {},
+            .down => {},
+            .right => {},
+        }
+    }
 };
 
 const Direction = enum {
@@ -31,6 +65,7 @@ pub fn main() void {
     var rover = Rover{
         .x = 8,
         .y = 8,
+        .battery = 100,
         .direction = .up,
     };
 
@@ -57,35 +92,21 @@ pub fn main() void {
     }
 }
 
-fn moveRover(rover: *Rover, direction: Direction) void {
-    rover.*.direction = direction;
-    switch (rover.*.direction) {
-        .up => if (rover.*.y > 0) {
-            rover.*.y -= 1;
-        },
-        .left => if (rover.*.x > 0) {
-            rover.*.x -= 1;
-        },
-        .down => if (rover.*.y < 15) {
-            rover.*.y += 1;
-        },
-        .right => if (rover.*.x < 15) {
-            rover.*.x += 1;
-        },
-    }
-}
-
 fn handleControls(rover: *Rover) void {
     if (rl.IsKeyPressed(rl.KEY_W)) {
-        moveRover(rover, .up);
+        rover.move(.up);
     }
     if (rl.IsKeyPressed(rl.KEY_A)) {
-        moveRover(rover, .left);
+        rover.move(.left);
     }
     if (rl.IsKeyPressed(rl.KEY_S)) {
-        moveRover(rover, .down);
+        rover.move(.down);
     }
     if (rl.IsKeyPressed(rl.KEY_D)) {
-        moveRover(rover, .right);
+        rover.move(.right);
+    }
+
+    if (rl.IsKeyPressed(rl.KEY_SPACE)) {
+        // rover.scan();
     }
 }
