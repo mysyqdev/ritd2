@@ -1,5 +1,5 @@
 const std = @import("std");
-const constants = @import("constants");
+const constants = @import("./constants.zig");
 
 const VisionMap = [constants.tiles_amount][constants.tiles_amount]bool; // true == visible
 

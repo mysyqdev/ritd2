@@ -1,11 +1,10 @@
 const std = @import("std");
 const rl = @import("raylib");
-const rover_mod = @import("rover");
-const Rover = rover_mod.Rover;
-const constants = @import("constants");
+const Rover = @import("./Rover.zig").Rover;
+const constants = @import("./constants.zig");
 
 pub fn main() void {
-    rl.InitWindow(constants.window_width, constants.window_height, "Mysyq Game");
+    rl.InitWindow(constants.window_width, constants.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
 
     const render_texture = rl.LoadRenderTexture(constants.virtual_width, constants.virtual_height);
