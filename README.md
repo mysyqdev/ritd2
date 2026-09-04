@@ -14,3 +14,5 @@
 
 
 ## Docs
+* Rocks and other objects could be stored in a 2d map for O(1) collision check
+  we can sacrifice some memory
