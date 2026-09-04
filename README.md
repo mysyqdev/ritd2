@@ -2,10 +2,11 @@
 
 
 ## Roadmap
-- [ ] Movable rocks like Sokoban
+- [~] Movable rocks like Sokoban
 - [ ] Batteries
 - [ ] Gears
 - [ ] Level editor
+- [ ] Scan doesn't go through rocks
 
 
 ## Inspirations
@@ -14,5 +15,6 @@
 
 
 ## Docs
-* Rocks and other objects could be stored in a 2d map for O(1) collision check
-  we can sacrifice some memory
+* Rocks and other objects could be stored in a 2d map for O(1) collision check we can sacrifice some memory
+* However, this way rendering performance will worsen, cause now we have to iterate through the whole 2d map (256 objects)
+* Rendering happens every frame. Collision detections only so often.
