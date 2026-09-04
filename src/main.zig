@@ -3,6 +3,11 @@ const rl = @import("raylib");
 const Rover = @import("./Rover.zig").Rover;
 const constants = @import("./constants.zig");
 
+const Rock = struct {
+    x: i8,
+    y: i8,
+};
+
 pub fn main() void {
     rl.InitWindow(constants.window_width, constants.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
@@ -19,14 +24,34 @@ pub fn main() void {
         .vision_map = @splat(@splat(false)),
     };
 
+    var buffer: [constants.tiles_amount * constants.tiles_amount]u8 = undefined;
+    var fba = std.heap.FixedBufferAllocator.init(&buffer);
+    const allocator = fba.allocator();
+    var rocks = std.ArrayList(Rock).initCapacity(allocator, 2) catch unreachable;
+    defer rocks.deinit(allocator);
+    rocks.append(allocator, Rock{
+        .x = 4,
+        .y = 4,
+    }) catch unreachable;
+    rocks.append(allocator, Rock{
+        .x = 7,
+        .y = 7,
+    }) catch unreachable;
+
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
+        for (0..rocks.capacity) |i| {
+            checkCollision(&rover, &rocks.items[i]);
+        }
 
         {
             rl.BeginTextureMode(render_texture);
             defer rl.EndTextureMode();
             rl.ClearBackground(rl.RED);
             rl.DrawRectangle(rover.x * 8, rover.y * 8, 8, 8, rl.GREEN);
+            for (rocks.items) |rock| {
+                rl.DrawRectangle(rock.x * 8, rock.y * 8, 8, 8, rl.BROWN);
+            }
             for (rover.vision_map, 0..) |column, x| {
                 for (column, 0..) |cell, y| {
                     if (!cell) {
@@ -46,6 +71,17 @@ pub fn main() void {
             0,
             rl.WHITE,
         );
+    }
+}
+
+fn checkCollision(rover: *Rover, rock: *Rock) void {
+    if (rover.x == rock.x and rover.y == rock.y) {
+        switch (rover.direction) {
+            .up => rock.y -= 1,
+            .left => rock.x -= 1,
+            .down => rock.y += 1,
+            .right => rock.x += 1,
+        }
     }
 }
 
