@@ -8,6 +8,11 @@ const Rock = struct {
     y: i8,
 };
 
+const Battery = struct {
+    x: i8,
+    y: i8,
+};
+
 pub fn main() void {
     rl.InitWindow(constants.window_width, constants.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
@@ -27,6 +32,7 @@ pub fn main() void {
     var buffer: [constants.tiles_amount * constants.tiles_amount]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&buffer);
     const allocator = fba.allocator();
+
     var rocks = std.ArrayList(Rock).initCapacity(allocator, 2) catch unreachable;
     defer rocks.deinit(allocator);
     rocks.append(allocator, Rock{
@@ -37,6 +43,11 @@ pub fn main() void {
         .x = 7,
         .y = 7,
     }) catch unreachable;
+
+    var batteries = std.ArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
+    defer batteries.deinit(allocator);
+    batteries.appendAssumeCapacity(Battery{ .x = 2, .y = 2 });
+    batteries.appendAssumeCapacity(Battery{ .x = 8, .y = 2 });
 
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
@@ -51,6 +62,9 @@ pub fn main() void {
             rl.DrawRectangle(rover.x * 8, rover.y * 8, 8, 8, rl.GREEN);
             for (rocks.items) |rock| {
                 rl.DrawRectangle(rock.x * 8, rock.y * 8, 8, 8, rl.BROWN);
+            }
+            for (batteries.items) |battery| {
+                rl.DrawRectangle(battery.x * 8, battery.y * 8, 8, 8, rl.DARKBLUE);
             }
             for (rover.vision_map, 0..) |column, x| {
                 for (column, 0..) |cell, y| {
