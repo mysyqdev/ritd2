@@ -8,9 +8,13 @@ const Rock = struct {
     y: i8,
 };
 
-const Battery = struct {
+const Position = struct {
     x: i8,
     y: i8,
+};
+
+const Battery = struct {
+    pos: Position,
 };
 
 pub fn main() void {
@@ -46,13 +50,24 @@ pub fn main() void {
 
     var batteries = std.ArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
     defer batteries.deinit(allocator);
-    batteries.appendAssumeCapacity(Battery{ .x = 2, .y = 2 });
-    batteries.appendAssumeCapacity(Battery{ .x = 8, .y = 2 });
+    // batteries.appendAssumeCapacity(Battery{ .x = 2, .y = 2 });
+    // batteries.appendAssumeCapacity(Battery{ .x = 8, .y = 2 });
+
+    var multi_batteries = std.MultiArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
+    defer multi_batteries.deinit(allocator);
+    multi_batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
+    multi_batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
 
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
         for (0..rocks.capacity) |i| {
             checkCollision(&rover, &rocks.items[i]);
+        }
+
+        for (multi_batteries.items(.pos), 0..multi_batteries.len) |pos, i| {
+            if (checkCollisionPos(&rover, pos)) {
+                multi_batteries.orderedRemove(i);
+            }
         }
 
         {
@@ -63,8 +78,11 @@ pub fn main() void {
             for (rocks.items) |rock| {
                 rl.DrawRectangle(rock.x * 8, rock.y * 8, 8, 8, rl.BROWN);
             }
-            for (batteries.items) |battery| {
-                rl.DrawRectangle(battery.x * 8, battery.y * 8, 8, 8, rl.DARKBLUE);
+            // for (batteries.items) |battery| {
+            //     rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
+            // }
+            for (multi_batteries.items(.pos)) |pos| {
+                rl.DrawRectangle(pos.x * 8, pos.y * 8, 8, 8, rl.DARKBLUE);
             }
             for (rover.vision_map, 0..) |column, x| {
                 for (column, 0..) |cell, y| {
@@ -98,6 +116,15 @@ fn checkCollision(rover: *Rover, rock: *Rock) void {
             .right => rock.x += 1,
         }
     }
+}
+
+fn checkCollisionPos(rover: *Rover, position: Position) bool {
+    if (rover.x == position.x and rover.y == position.y) {
+        std.debug.print("Battery collision\n", .{});
+        rover.battery += 20;
+        return true;
+    }
+    return false;
 }
 
 fn handleControls(rover: *Rover) void {
