@@ -71,6 +71,7 @@ pub fn main() void {
             0,
             rl.WHITE,
         );
+        rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.BLACK);
     }
 }
 
