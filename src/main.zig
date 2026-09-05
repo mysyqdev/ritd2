@@ -7,10 +7,22 @@ const Position = constants.Position;
 const Rock = struct {
     pos: Position,
 
+    pub fn handleCollision(self: *Rock, rover: Rover) void {
+        switch (rover.direction) {
+            .up => self.pos.y -= 1,
+            .left => self.pos.x -= 1,
+            .down => self.pos.y += 1,
+            .right => self.pos.x += 1,
+        }
+    }
 };
 
 const Battery = struct {
     pos: Position,
+
+    pub fn handleCollision(rover: *Rover) void {
+        rover.battery += 20;
+    }
 };
 
 pub fn main() void {
@@ -56,12 +68,15 @@ pub fn main() void {
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
         for (0..rocks.capacity) |i| {
-            checkCollision(&rover, &rocks.items[i]);
+            if (checkCollision(rover.pos, rocks.items[i].pos)) {
+                rocks.items[i].handleCollision(rover);
+            }
         }
 
-        for (multi_batteries.items(.pos), 0..multi_batteries.len) |pos, i| {
-            if (checkCollisionPos(&rover, pos)) {
-                multi_batteries.orderedRemove(i);
+        for (batteries.items(.pos), 0..batteries.len) |pos, i| {
+            if (checkCollision(rover.pos, pos)) {
+                Battery.handleCollision(&rover);
+                batteries.orderedRemove(i);
             }
         }
 
@@ -99,21 +114,8 @@ pub fn main() void {
     }
 }
 
-fn checkCollision(rover: *Rover, rock: *Rock) void {
-    if (rover.x == rock.x and rover.y == rock.y) {
-        switch (rover.direction) {
-            .up => rock.y -= 1,
-            .left => rock.x -= 1,
-            .down => rock.y += 1,
-            .right => rock.x += 1,
-        }
-    }
-}
-
-fn checkCollisionPos(rover: *Rover, position: Position) bool {
-    if (rover.x == position.x and rover.y == position.y) {
-        std.debug.print("Battery collision\n", .{});
-        rover.battery += 20;
+fn checkCollision(pos1: Position, pos2: Position) bool {
+    if (pos1.x == pos2.x and pos1.y == pos2.y) {
         return true;
     }
     return false;
