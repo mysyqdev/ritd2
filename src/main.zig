@@ -46,24 +46,13 @@ pub fn main() void {
 
     var rocks = std.ArrayList(Rock).initCapacity(allocator, 2) catch unreachable;
     defer rocks.deinit(allocator);
-    rocks.append(allocator, Rock{
-        .x = 4,
-        .y = 4,
-    }) catch unreachable;
-    rocks.append(allocator, Rock{
-        .x = 7,
-        .y = 7,
-    }) catch unreachable;
+    rocks.append(allocator, Rock{ .pos = Position{ .x = 4, .y = 4 } }) catch unreachable;
+    rocks.append(allocator, Rock{ .pos = Position{ .x = 7, .y = 7 } }) catch unreachable;
 
-    var batteries = std.ArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
+    var batteries = std.MultiArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
     defer batteries.deinit(allocator);
-    // batteries.appendAssumeCapacity(Battery{ .x = 2, .y = 2 });
-    // batteries.appendAssumeCapacity(Battery{ .x = 8, .y = 2 });
-
-    var multi_batteries = std.MultiArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
-    defer multi_batteries.deinit(allocator);
-    multi_batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
-    multi_batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
+    batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
+    batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
 
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
