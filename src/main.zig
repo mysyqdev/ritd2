@@ -2,15 +2,11 @@ const std = @import("std");
 const rl = @import("raylib");
 const Rover = @import("./Rover.zig").Rover;
 const constants = @import("./constants.zig");
+const Position = constants.Position;
 
 const Rock = struct {
-    x: i8,
-    y: i8,
-};
+    pos: Position,
 
-const Position = struct {
-    x: i8,
-    y: i8,
 };
 
 const Battery = struct {
@@ -26,8 +22,7 @@ pub fn main() void {
     rl.SetTextureFilter(render_texture.texture, rl.TEXTURE_FILTER_POINT);
 
     var rover = Rover{
-        .x = 8,
-        .y = 8,
+        .pos = Position{ .x = 8, .y = 8 },
         .battery = 100,
         .direction = .up,
         .vision_map = @splat(@splat(false)),
@@ -74,14 +69,11 @@ pub fn main() void {
             rl.BeginTextureMode(render_texture);
             defer rl.EndTextureMode();
             rl.ClearBackground(rl.RED);
-            rl.DrawRectangle(rover.x * 8, rover.y * 8, 8, 8, rl.GREEN);
+            rl.DrawRectangle(rover.pos.x * 8, rover.pos.y * 8, 8, 8, rl.GREEN);
             for (rocks.items) |rock| {
-                rl.DrawRectangle(rock.x * 8, rock.y * 8, 8, 8, rl.BROWN);
+                rl.DrawRectangle(rock.pos.x * 8, rock.pos.y * 8, 8, 8, rl.BROWN);
             }
-            // for (batteries.items) |battery| {
-            //     rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
-            // }
-            for (multi_batteries.items(.pos)) |pos| {
+            for (batteries.items(.pos)) |pos| {
                 rl.DrawRectangle(pos.x * 8, pos.y * 8, 8, 8, rl.DARKBLUE);
             }
             for (rover.vision_map, 0..) |column, x| {

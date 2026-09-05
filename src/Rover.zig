@@ -11,8 +11,7 @@ const Direction = enum {
 };
 
 pub const Rover = struct {
-    x: u8,
-    y: u8,
+    pos: constants.Position,
     battery: i8,
     direction: Direction,
     vision_map: VisionMap,
@@ -20,61 +19,61 @@ pub const Rover = struct {
     pub fn move(self: *Rover, direction: Direction) void {
         self.direction = direction;
         switch (self.direction) {
-            .up => if (self.y > 0) {
-                self.y -= 1;
+            .up => if (self.pos.y > 0) {
+                self.pos.y -= 1;
             },
-            .left => if (self.x > 0) {
-                self.x -= 1;
+            .left => if (self.pos.x > 0) {
+                self.pos.x -= 1;
             },
-            .down => if (self.y < 15) {
-                self.y += 1;
+            .down => if (self.pos.y < 15) {
+                self.pos.y += 1;
             },
-            .right => if (self.x < 15) {
-                self.x += 1;
+            .right => if (self.pos.x < 15) {
+                self.pos.x += 1;
             },
         }
     }
 
     pub fn scan(self: *Rover) void {
         self.vision_map = @splat(@splat(false)); // reset the map
-        self.vision_map[self.x][self.y] = true; // make origin of scan visible
+        self.vision_map[self.pos.x][self.pos.y] = true; // make origin of scan visible
 
         // How can optimize this?
         for (self.vision_map, 0..) |column, x| {
             for (column, 0..) |_, y| {
                 switch (self.direction) {
                     .up => {
-                        if (y < self.y) {
-                            const diff = self.y - y;
+                        if (y < self.pos.y) {
+                            const diff = self.pos.y - y;
 
-                            if (x >= self.x -| diff and x <= self.x + diff) {
+                            if (x >= self.pos.x -| diff and x <= self.pos.x + diff) {
                                 self.vision_map[x][y] = true;
                             }
                         }
                     },
                     .left => {
-                        if (x < self.x) {
-                            const diff = self.x - x;
+                        if (x < self.pos.x) {
+                            const diff = self.pos.x - x;
 
-                            if (y >= self.y -| diff and y <= self.y + diff) {
+                            if (y >= self.pos.y -| diff and y <= self.pos.y + diff) {
                                 self.vision_map[x][y] = true;
                             }
                         }
                     },
                     .down => {
-                        if (y > self.y) {
-                            const diff = y - self.y;
+                        if (y > self.pos.y) {
+                            const diff = y - self.pos.y;
 
-                            if (x >= self.x -| diff and x <= self.x + diff) {
+                            if (x >= self.pos.x -| diff and x <= self.pos.x + diff) {
                                 self.vision_map[x][y] = true;
                             }
                         }
                     },
                     .right => {
-                        if (x > self.x) {
-                            const diff = x - self.x;
+                        if (x > self.pos.x) {
+                            const diff = x - self.pos.x;
 
-                            if (y >= self.y -| diff and y <= self.y + diff) {
+                            if (y >= self.pos.y -| diff and y <= self.pos.y + diff) {
                                 self.vision_map[x][y] = true;
                             }
                         }
