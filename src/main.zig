@@ -55,19 +55,7 @@ pub fn main() void {
     batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
 
     while (!rl.WindowShouldClose()) {
-        handleControls(&rover);
-        for (0..rocks.capacity) |i| {
-            if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
-                rocks.items[i].handleCollision(rover);
-            }
-        }
-
-        for (batteries.items(.pos), 0..batteries.len) |pos, i| {
-            if (ritd.checkCollision(rover.pos, pos)) {
-                Battery.handleCollision(&rover);
-                batteries.orderedRemove(i);
-            }
-        }
+        handleControls(&rover, rocks, &batteries);
 
         {
             rl.BeginTextureMode(render_texture);
@@ -100,21 +88,45 @@ pub fn main() void {
             rl.WHITE,
         );
         rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.BLACK);
+        rl.DrawFPS(500, 500);
     }
 }
 
-fn handleControls(rover: *Rover) void {
+fn handleControls(rover: *Rover, rocks: std.ArrayList(Rock), batteries: *std.MultiArrayList(Battery)) void {
+    var didMove = false;
+
     if (rl.IsKeyPressed(rl.KEY_W)) {
         rover.move(.up);
+        didMove = true;
     }
     if (rl.IsKeyPressed(rl.KEY_A)) {
         rover.move(.left);
+        didMove = true;
     }
     if (rl.IsKeyPressed(rl.KEY_S)) {
         rover.move(.down);
+        didMove = true;
     }
     if (rl.IsKeyPressed(rl.KEY_D)) {
         rover.move(.right);
+        didMove = true;
+    }
+
+    if (didMove) {
+        for (0..rocks.capacity) |i| {
+            if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
+                rocks.items[i].handleCollision(rover.*);
+                break;
+            }
+        }
+
+        for (batteries.items(.pos), 0..batteries.len) |pos, i| {
+            if (ritd.checkCollision(rover.pos, pos)) {
+                Battery.handleCollision(rover);
+                batteries.orderedRemove(i);
+                break;
+            }
+        }
     }
 
     if (rl.IsKeyPressed(rl.KEY_SPACE)) {
