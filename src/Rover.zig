@@ -17,6 +17,7 @@ pub const Rover = struct {
     vision_map: VisionMap,
 
     pub fn move(self: *Rover, direction: Direction) void {
+        self.battery -= 1;
         self.direction = direction;
         switch (self.direction) {
             .up => if (self.pos.y > 0) {
@@ -35,6 +36,7 @@ pub const Rover = struct {
     }
 
     pub fn scan(self: *Rover) void {
+        self.battery -= 20;
         self.vision_map = @splat(@splat(false)); // reset the map
         self.vision_map[self.pos.x][self.pos.y] = true; // make origin of scan visible
 

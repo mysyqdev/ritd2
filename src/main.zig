@@ -21,13 +21,14 @@ const Battery = struct {
     pos: Position,
 
     pub fn handleCollision(rover: *Rover) void {
-        rover.battery += 20;
+        rover.battery += 30;
     }
 };
 
 pub fn main() void {
     rl.InitWindow(ritd.window_width, ritd.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
+    rl.SetTargetFPS(60);
 
     const render_texture = rl.LoadRenderTexture(ritd.virtual_width, ritd.virtual_height);
     defer rl.UnloadRenderTexture(render_texture);
@@ -88,7 +89,6 @@ pub fn main() void {
             rl.WHITE,
         );
         rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.BLACK);
-        rl.DrawFPS(500, 500);
     }
 }
 
