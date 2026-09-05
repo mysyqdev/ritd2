@@ -13,3 +13,10 @@ pub const Position = struct {
     x: u8,
     y: u8,
 };
+
+pub fn checkCollision(pos1: Position, pos2: Position) bool {
+    if (pos1.x == pos2.x and pos1.y == pos2.y) {
+        return true;
+    }
+    return false;
+}

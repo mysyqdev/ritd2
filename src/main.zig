@@ -57,13 +57,13 @@ pub fn main() void {
     while (!rl.WindowShouldClose()) {
         handleControls(&rover);
         for (0..rocks.capacity) |i| {
-            if (checkCollision(rover.pos, rocks.items[i].pos)) {
+            if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
                 rocks.items[i].handleCollision(rover);
             }
         }
 
         for (batteries.items(.pos), 0..batteries.len) |pos, i| {
-            if (checkCollision(rover.pos, pos)) {
+            if (ritd.checkCollision(rover.pos, pos)) {
                 Battery.handleCollision(&rover);
                 batteries.orderedRemove(i);
             }
@@ -101,13 +101,6 @@ pub fn main() void {
         );
         rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.BLACK);
     }
-}
-
-fn checkCollision(pos1: Position, pos2: Position) bool {
-    if (pos1.x == pos2.x and pos1.y == pos2.y) {
-        return true;
-    }
-    return false;
 }
 
 fn handleControls(rover: *Rover) void {
