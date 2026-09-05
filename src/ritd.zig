@@ -1,3 +1,6 @@
+//! ritd - short for "Rover In The Dark"
+//! Constants and general-purpose structs and functions
+
 pub const virtual_width = 128;
 pub const virtual_height = 128;
 pub const window_scale = 6;
