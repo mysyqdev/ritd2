@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Rover = @import("./Rover.zig").Rover;
-const constants = @import("./constants.zig");
-const Position = constants.Position;
+const ritd = @import("./ritd.zig");
+const Position = ritd.Position;
 
 const Rock = struct {
     pos: Position,
@@ -26,10 +26,10 @@ const Battery = struct {
 };
 
 pub fn main() void {
-    rl.InitWindow(constants.window_width, constants.window_height, "Rover In The Dark 2");
+    rl.InitWindow(ritd.window_width, ritd.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
 
-    const render_texture = rl.LoadRenderTexture(constants.virtual_width, constants.virtual_height);
+    const render_texture = rl.LoadRenderTexture(ritd.virtual_width, ritd.virtual_height);
     defer rl.UnloadRenderTexture(render_texture);
     rl.SetTextureFilter(render_texture.texture, rl.TEXTURE_FILTER_POINT);
 
@@ -40,7 +40,7 @@ pub fn main() void {
         .vision_map = @splat(@splat(false)),
     };
 
-    var buffer: [constants.tiles_amount * constants.tiles_amount]u8 = undefined;
+    var buffer: [ritd.tiles_amount * ritd.tiles_amount]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&buffer);
     const allocator = fba.allocator();
 
@@ -93,8 +93,8 @@ pub fn main() void {
         defer rl.EndDrawing();
         rl.DrawTexturePro(
             render_texture.texture,
-            rl.Rectangle{ .x = 0, .y = 0, .width = constants.virtual_width, .height = -constants.virtual_height },
-            rl.Rectangle{ .x = 0, .y = 0, .width = constants.window_width, .height = constants.window_height },
+            rl.Rectangle{ .x = 0, .y = 0, .width = ritd.virtual_width, .height = -ritd.virtual_height },
+            rl.Rectangle{ .x = 0, .y = 0, .width = ritd.window_width, .height = ritd.window_height },
             rl.Vector2{ .x = 0, .y = 0 },
             0,
             rl.WHITE,

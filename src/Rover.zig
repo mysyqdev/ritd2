@@ -1,7 +1,7 @@
 const std = @import("std");
-const constants = @import("./constants.zig");
+const ritd = @import("./ritd.zig");
 
-const VisionMap = [constants.tiles_amount][constants.tiles_amount]bool; // true == visible
+const VisionMap = [ritd.tiles_amount][ritd.tiles_amount]bool; // true == visible
 
 const Direction = enum {
     up,
@@ -11,7 +11,7 @@ const Direction = enum {
 };
 
 pub const Rover = struct {
-    pos: constants.Position,
+    pos: ritd.Position,
     battery: i8,
     direction: Direction,
     vision_map: VisionMap,
