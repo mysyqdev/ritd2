@@ -92,7 +92,11 @@ pub fn main() void {
     }
 }
 
-fn handleControls(rover: *Rover, rocks: std.ArrayList(Rock), batteries: *std.MultiArrayList(Battery)) void {
+fn handleControls(
+    rover: *Rover,
+    rocks: std.ArrayList(Rock),
+    batteries: *std.MultiArrayList(Battery),
+) void {
     var didMove = false;
 
     if (rl.IsKeyPressed(rl.KEY_W)) {
