@@ -3,7 +3,7 @@
 
 ## Roadmap
 - [~] Movable rocks like Sokoban
-- [ ] Batteries
+- [x] Batteries
 - [ ] Gears
 - [ ] Level editor
 - [ ] Scan doesn't go through rocks
@@ -18,3 +18,4 @@
 * Rocks and other objects could be stored in a 2d map for O(1) collision check we can sacrifice some memory
 * However, this way rendering performance will worsen, cause now we have to iterate through the whole 2d map (256 objects)
 * Rendering happens every frame. Collision detections only so often.
+- Decided to stay on simple arrays for rendering and collisoin detection. Simple and won't really affect performance so much
