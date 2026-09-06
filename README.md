@@ -3,6 +3,7 @@
 
 ## Roadmap
 - [~] Movable rocks like Sokoban
+    - [ ] After moving a rock check for collision with other objects as well
 - [x] Batteries
 - [ ] Gears
 - [ ] Level editor
@@ -19,3 +20,4 @@
 * However, this way rendering performance will worsen, cause now we have to iterate through the whole 2d map (256 objects)
 * Rendering happens every frame. Collision detections only so often.
 - Decided to stay on simple arrays for rendering and collisoin detection. Simple and won't really affect performance so much
+* Unless we're dealing with another collision detection after moving the rock. Which in worst case would result in a O(n^2) time complexity. But it happens only so often. So maybe nothing scary?

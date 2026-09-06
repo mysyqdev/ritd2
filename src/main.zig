@@ -15,6 +15,21 @@ const Rock = struct {
             .right => self.pos.x += 1,
         }
     }
+
+    pub fn predictDisplacement(self: Rock, rover: Rover) Position {
+        return Position{
+            .x = switch (rover.direction) {
+                .left => self.pos.x - 1,
+                .right => self.pos.x + 1,
+                else => self.pos.x,
+            },
+            .y = switch (rover.direction) {
+                .up => self.pos.y - 1,
+                .down => self.pos.y + 1,
+                else => self.pos.y,
+            },
+        };
+    }
 };
 
 const Battery = struct {
@@ -41,7 +56,7 @@ pub fn main() void {
         .vision_map = @splat(@splat(false)),
     };
 
-    var buffer: [ritd.tiles_amount * ritd.tiles_amount]u8 = undefined;
+    var buffer: [ritd.max_tiles]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&buffer);
     const allocator = fba.allocator();
 
@@ -117,9 +132,28 @@ fn handleControls(
     }
 
     if (didMove) {
+        // NOTE: Find a way to optimize this
         for (0..rocks.capacity) |i| {
             if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
-                rocks.items[i].handleCollision(rover.*);
+                const nextPos = rocks.items[i].predictDisplacement(rover.*);
+                var isMerging = false;
+                for (0..rocks.capacity) |j| {
+                    if (ritd.checkCollision(nextPos, rocks.items[j].pos)) {
+                        isMerging = true;
+                        break;
+                    }
+                }
+
+                if (isMerging) {
+                    switch (rover.direction) { // undo rover's move
+                        .up => rover.pos.y += 1,
+                        .left => rover.pos.x += 1,
+                        .down => rover.pos.y -= 1,
+                        .right => rover.pos.x -= 1,
+                    }
+                } else {
+                    rocks.items[i].handleCollision(rover.*);
+                }
                 break;
             }
         }

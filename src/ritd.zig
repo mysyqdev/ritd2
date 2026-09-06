@@ -8,6 +8,7 @@ pub const window_width = virtual_width * window_scale;
 pub const window_height = virtual_height * window_scale;
 pub const tile_size = 8;
 pub const tiles_amount = virtual_width / tile_size;
+pub const max_tiles = tiles_amount * tiles_amount;
 
 pub const Position = struct {
     x: u8,
