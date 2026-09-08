@@ -39,7 +39,7 @@ pub const Rover = struct {
     }
 
     pub fn undoMove(self: *Rover) void {
-        switch (self.direction) { // undo rover's move
+        switch (self.direction) {
             .up => self.pos.y += 1,
             .left => self.pos.x += 1,
             .down => self.pos.y -= 1,
