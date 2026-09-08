@@ -19,6 +19,9 @@ pub const Rover = struct {
     pub fn move(self: *Rover, direction: Direction) void {
         self.battery -= 1;
         self.direction = direction;
+        // Probably remove position restrictions
+        // so that rover could change levels
+        // and place rocks as walls
         switch (self.direction) {
             .up => if (self.pos.y > 0) {
                 self.pos.y -= 1;
@@ -32,6 +35,15 @@ pub const Rover = struct {
             .right => if (self.pos.x < 15) {
                 self.pos.x += 1;
             },
+        }
+    }
+
+    pub fn undoMove(self: *Rover) void {
+        switch (self.direction) { // undo rover's move
+            .up => self.pos.y += 1,
+            .left => self.pos.x += 1,
+            .down => self.pos.y -= 1,
+            .right => self.pos.x -= 1,
         }
     }
 
