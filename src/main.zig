@@ -110,7 +110,6 @@ fn handleControls(
 ) void {
     var didMove = false;
 
-    // Maybe move it only after checking if it can move?
     if (rl.IsKeyPressed(rl.KEY_W)) {
         rover.move(.up);
         didMove = true;
@@ -157,7 +156,7 @@ fn handleControls(
             }
         }
 
-        // Do not check for batteries if there was a collision with a rock
+        // Better not check for batteries if there was a collision with a rock
         for (batteries.items(.pos), 0..batteries.len) |pos, i| {
             if (ritd.checkCollision(rover.pos, pos)) {
                 Battery.handleCollision(rover);
