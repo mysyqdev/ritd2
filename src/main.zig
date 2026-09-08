@@ -110,6 +110,7 @@ fn handleControls(
 ) void {
     var didMove = false;
 
+    // Maybe move it only after checking if it can move?
     if (rl.IsKeyPressed(rl.KEY_W)) {
         rover.move(.up);
         didMove = true;
@@ -139,21 +140,24 @@ fn handleControls(
                         break;
                     }
                 }
+                for (batteries.items(.pos)) |battery_pos| {
+                    if (ritd.checkCollision(nextPos, battery_pos)) {
+                        isMerging = true;
+                        break;
+                    }
+                }
 
                 if (isMerging) {
-                    switch (rover.direction) { // undo rover's move
-                        .up => rover.pos.y += 1,
-                        .left => rover.pos.x += 1,
-                        .down => rover.pos.y -= 1,
-                        .right => rover.pos.x -= 1,
-                    }
+                    rover.undoMove();
                 } else {
                     rocks.items[i].handleCollision(rover.*);
                 }
+
                 break;
             }
         }
 
+        // Do not check for batteries if there was a collision with a rock
         for (batteries.items(.pos), 0..batteries.len) |pos, i| {
             if (ritd.checkCollision(rover.pos, pos)) {
                 Battery.handleCollision(rover);
