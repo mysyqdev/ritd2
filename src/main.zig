@@ -17,18 +17,14 @@ const Rock = struct {
     }
 
     pub fn predictDisplacement(self: Rock, rover: Rover) Position {
-        return Position{
-            .x = switch (rover.direction) {
-                .left => self.pos.x - 1,
-                .right => self.pos.x + 1,
-                else => self.pos.x,
-            },
-            .y = switch (rover.direction) {
-                .up => self.pos.y - 1,
-                .down => self.pos.y + 1,
-                else => self.pos.y,
-            },
-        };
+        var nextPos = self.pos;
+        switch (rover.direction) {
+            .up => nextPos.y -= 1,
+            .left => nextPos.x -= 1,
+            .down => nextPos.y += 1,
+            .right => nextPos.x += 1,
+        }
+        return nextPos;
     }
 };
 
