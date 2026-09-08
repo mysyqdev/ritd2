@@ -2,8 +2,7 @@
 
 
 ## Roadmap
-- [~] Movable rocks like Sokoban
-    - [ ] After moving a rock check for collision with other objects as well
+- [x] Movable rocks like Sokoban
 - [x] Batteries
 - [ ] Gears
 - [ ] Level editor
