@@ -60,7 +60,7 @@ pub fn main() void {
             for (rover.vision_map, 0..) |column, x| {
                 for (column, 0..) |cell, y| {
                     if (!cell) {
-                        rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.WHITE);
+                        rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.BLACK);
                     }
                 }
             }
@@ -76,7 +76,7 @@ pub fn main() void {
             0,
             rl.WHITE,
         );
-        rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.BLACK);
+        rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.DARKBLUE);
     }
 }
 
