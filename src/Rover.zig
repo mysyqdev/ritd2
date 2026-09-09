@@ -1,14 +1,8 @@
 const std = @import("std");
 const ritd = @import("./ritd.zig");
+const Direction = ritd.Direction;
 
 const VisionMap = [ritd.tiles_amount][ritd.tiles_amount]bool; // true == visible
-
-const Direction = enum {
-    up,
-    left,
-    down,
-    right,
-};
 
 pub const Rover = struct {
     pos: ritd.Position,

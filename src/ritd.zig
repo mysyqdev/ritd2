@@ -21,3 +21,10 @@ pub fn checkCollision(pos1: Position, pos2: Position) bool {
     }
     return false;
 }
+
+pub const Direction = enum {
+    up,
+    left,
+    down,
+    right,
+};
