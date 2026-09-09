@@ -1,32 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Rover = @import("./Rover.zig").Rover;
 const ritd = @import("./ritd.zig");
+const Rover = @import("./Rover.zig").Rover;
+const Rock = @import("./Rock.zig").Rock;
 const Position = ritd.Position;
-
-const Rock = struct {
-    pos: Position,
-
-    pub fn handleCollision(self: *Rock, rover: Rover) void {
-        switch (rover.direction) {
-            .up => self.pos.y -= 1,
-            .left => self.pos.x -= 1,
-            .down => self.pos.y += 1,
-            .right => self.pos.x += 1,
-        }
-    }
-
-    pub fn predictDisplacement(self: Rock, rover: Rover) Position {
-        var nextPos = self.pos;
-        switch (rover.direction) {
-            .up => nextPos.y -= 1,
-            .left => nextPos.x -= 1,
-            .down => nextPos.y += 1,
-            .right => nextPos.x += 1,
-        }
-        return nextPos;
-    }
-};
 
 const Battery = struct {
     pos: Position,
@@ -131,7 +108,7 @@ fn handleControls(
         // NOTE: Find a way to optimize this
         for (0..rocks.capacity) |i| {
             if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
-                const nextPos = rocks.items[i].predictDisplacement(rover.*);
+                const nextPos = rocks.items[i].predictDisplacement(rover.direction);
                 var isMerging = false;
                 for (0..rocks.capacity) |j| {
                     if (ritd.checkCollision(nextPos, rocks.items[j].pos)) {
@@ -149,7 +126,7 @@ fn handleControls(
                 if (isMerging) {
                     rover.undoMove();
                 } else {
-                    rocks.items[i].handleCollision(rover.*);
+                    rocks.items[i].handleCollision(rover.direction);
                 }
 
                 break;
