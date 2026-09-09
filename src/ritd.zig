@@ -15,16 +15,16 @@ pub const Position = struct {
     y: u8,
 };
 
-pub fn checkCollision(pos1: Position, pos2: Position) bool {
-    if (pos1.x == pos2.x and pos1.y == pos2.y) {
-        return true;
-    }
-    return false;
-}
-
 pub const Direction = enum {
     up,
     left,
     down,
     right,
 };
+
+pub fn checkCollision(pos1: Position, pos2: Position) bool {
+    if (pos1.x == pos2.x and pos1.y == pos2.y) {
+        return true;
+    }
+    return false;
+}
