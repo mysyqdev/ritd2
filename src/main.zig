@@ -35,10 +35,10 @@ pub fn main() void {
 
     var rocks = std.ArrayList(Rock).initCapacity(allocator, 2) catch unreachable;
     defer rocks.deinit(allocator);
-    rocks.append(allocator, Rock{ .pos = Position{ .x = 4, .y = 4 } }) catch unreachable;
-    rocks.append(allocator, Rock{ .pos = Position{ .x = 7, .y = 7 } }) catch unreachable;
+    rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 4, .y = 4 } });
+    rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 7, .y = 7 } });
 
-    var batteries = std.MultiArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
+    var batteries = std.ArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
     defer batteries.deinit(allocator);
     batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
     batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
@@ -54,8 +54,8 @@ pub fn main() void {
             for (rocks.items) |rock| {
                 rl.DrawRectangle(rock.pos.x * 8, rock.pos.y * 8, 8, 8, rl.BROWN);
             }
-            for (batteries.items(.pos)) |pos| {
-                rl.DrawRectangle(pos.x * 8, pos.y * 8, 8, 8, rl.DARKBLUE);
+            for (batteries.items) |battery| {
+                rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
             }
             for (rover.vision_map, 0..) |column, x| {
                 for (column, 0..) |cell, y| {
@@ -83,7 +83,7 @@ pub fn main() void {
 fn handleControls(
     rover: *Rover,
     rocks: std.ArrayList(Rock),
-    batteries: *std.MultiArrayList(Battery),
+    batteries: *std.ArrayList(Battery),
 ) void {
     var didMove = false;
 
@@ -110,14 +110,14 @@ fn handleControls(
             if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
                 const nextPos = rocks.items[i].predictDisplacement(rover.direction);
                 var isMerging = false;
-                for (0..rocks.capacity) |j| {
-                    if (ritd.checkCollision(nextPos, rocks.items[j].pos)) {
+                for (rocks.items) |rock| {
+                    if (ritd.checkCollision(nextPos, rock.pos)) {
                         isMerging = true;
                         break;
                     }
                 }
-                for (batteries.items(.pos)) |battery_pos| {
-                    if (ritd.checkCollision(nextPos, battery_pos)) {
+                for (batteries.items) |battery| {
+                    if (ritd.checkCollision(nextPos, battery.pos)) {
                         isMerging = true;
                         break;
                     }
@@ -134,10 +134,10 @@ fn handleControls(
         }
 
         // Better not check for batteries if there was a collision with a rock
-        for (batteries.items(.pos), 0..batteries.len) |pos, i| {
-            if (ritd.checkCollision(rover.pos, pos)) {
+        for (batteries.items, 0..batteries.items.len) |battery, i| {
+            if (ritd.checkCollision(rover.pos, battery.pos)) {
                 Battery.handleCollision(rover);
-                batteries.orderedRemove(i);
+                _ = batteries.orderedRemove(i);
                 break;
             }
         }
