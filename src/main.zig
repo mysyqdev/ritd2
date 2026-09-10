@@ -7,10 +7,6 @@ const Position = ritd.Position;
 
 const Battery = struct {
     pos: Position,
-
-    pub fn handleCollision(rover: *Rover) void {
-        rover.battery += 30;
-    }
 };
 
 pub fn main() void {
@@ -136,7 +132,7 @@ fn handleControls(
         // Better not check for batteries if there was a collision with a rock
         for (batteries.items, 0..batteries.items.len) |battery, i| {
             if (ritd.checkCollision(rover.pos, battery.pos)) {
-                Battery.handleCollision(rover);
+                rover.battery += 30;
                 _ = batteries.orderedRemove(i);
                 break;
             }
