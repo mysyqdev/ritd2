@@ -9,6 +9,13 @@ const Battery = struct {
     pos: Position,
 };
 
+const Object = enum {
+    rock,
+    battery,
+};
+
+var current_obj: Object = .rock;
+
 pub fn main() void {
     rl.InitWindow(ritd.window_width, ritd.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
@@ -29,18 +36,18 @@ pub fn main() void {
     var fba = std.heap.FixedBufferAllocator.init(&buffer);
     const allocator = fba.allocator();
 
-    var rocks = std.ArrayList(Rock).initCapacity(allocator, 2) catch unreachable;
+    var rocks = std.ArrayList(Rock).initCapacity(allocator, 10) catch unreachable;
     defer rocks.deinit(allocator);
     rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 4, .y = 4 } });
     rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 7, .y = 7 } });
 
-    var batteries = std.ArrayList(Battery).initCapacity(allocator, 2) catch unreachable;
+    var batteries = std.ArrayList(Battery).initCapacity(allocator, 5) catch unreachable;
     defer batteries.deinit(allocator);
     batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
     batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
 
     while (!rl.WindowShouldClose()) {
-        handleControls(&rover, rocks, &batteries);
+        handleControls(&rover, &rocks, &batteries);
 
         {
             rl.BeginTextureMode(render_texture);
@@ -78,7 +85,7 @@ pub fn main() void {
 
 fn handleControls(
     rover: *Rover,
-    rocks: std.ArrayList(Rock),
+    rocks: *std.ArrayList(Rock),
     batteries: *std.ArrayList(Battery),
 ) void {
     var didMove = false;
@@ -102,7 +109,7 @@ fn handleControls(
 
     if (didMove) {
         // NOTE: Find a way to optimize this
-        for (0..rocks.capacity) |i| {
+        for (0..rocks.items.len) |i| {
             if (ritd.checkCollision(rover.pos, rocks.items[i].pos)) {
                 const nextPos = rocks.items[i].predictDisplacement(rover.direction);
                 var isMerging = false;
@@ -141,5 +148,18 @@ fn handleControls(
 
     if (rl.IsKeyPressed(rl.KEY_SPACE)) {
         rover.scan();
+    }
+
+    if (rl.IsMouseButtonPressed(rl.MOUSE_LEFT_BUTTON)) {
+        const mouse_pos = rl.GetMousePosition();
+        const obj_pos = ritd.Position{
+            .x = @intFromFloat(mouse_pos.x / ritd.window_scale / ritd.tile_size),
+            .y = @intFromFloat(mouse_pos.y / ritd.window_scale / ritd.tile_size),
+        };
+
+        switch (current_obj) {
+            .rock => rocks.appendAssumeCapacity(Rock{ .pos = obj_pos }),
+            .battery => batteries.appendAssumeCapacity(Battery{ .pos = obj_pos }),
+        }
     }
 }
