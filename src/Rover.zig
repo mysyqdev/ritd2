@@ -1,5 +1,6 @@
 const std = @import("std");
 const ritd = @import("./ritd.zig");
+const Position = ritd.Position;
 const Direction = ritd.Direction;
 
 const VisionMap = [ritd.tiles_amount][ritd.tiles_amount]bool; // true == visible
@@ -42,52 +43,90 @@ pub const Rover = struct {
     }
 
     pub fn scan(self: *Rover) void {
+        const x = self.pos.x;
+        const y = self.pos.y;
         self.battery -= 20;
         self.vision_map = @splat(@splat(false)); // reset the map
-        self.vision_map[self.pos.x][self.pos.y] = true; // make origin of scan visible
 
-        // How can optimize this?
-        for (self.vision_map, 0..) |column, x| {
-            for (column, 0..) |_, y| {
-                switch (self.direction) {
-                    .up => {
-                        if (y < self.pos.y) {
-                            const diff = self.pos.y - y;
+        const scanSize = 4;
+        var vertexes: [ritd.tiles_amount]?Position = @splat(null);
 
-                            if (x >= self.pos.x -| diff and x <= self.pos.x + diff) {
-                                self.vision_map[x][y] = true;
-                            }
-                        }
-                    },
-                    .left => {
-                        if (x < self.pos.x) {
-                            const diff = self.pos.x - x;
-
-                            if (y >= self.pos.y -| diff and y <= self.pos.y + diff) {
-                                self.vision_map[x][y] = true;
-                            }
-                        }
-                    },
-                    .down => {
-                        if (y > self.pos.y) {
-                            const diff = y - self.pos.y;
-
-                            if (x >= self.pos.x -| diff and x <= self.pos.x + diff) {
-                                self.vision_map[x][y] = true;
-                            }
-                        }
-                    },
-                    .right => {
-                        if (x > self.pos.x) {
-                            const diff = x - self.pos.x;
-
-                            if (y >= self.pos.y -| diff and y <= self.pos.y + diff) {
-                                self.vision_map[x][y] = true;
-                            }
-                        }
-                    },
+        // Reverse draw triangle with collision detection
+        switch (self.direction) {
+            .up => {
+                const x1 = bounded(x - scanSize);
+                const x2 = bounded(x + scanSize);
+                for (0..@intCast(x2 - x1 + 1)) |i| {
+                    vertexes[i] = ritd.Position{ .x = x1 + @as(i8, @intCast(i)), .y = bounded(y - scanSize) };
                 }
-            }
+            },
+            .left => {
+                const y1 = bounded(y + scanSize);
+                const y2 = bounded(y - scanSize);
+                for (0..@intCast(y1 - y2 + 1)) |i| {
+                    vertexes[i] = ritd.Position{ .x = x - scanSize, .y = y1 - @as(i8, @intCast(i)) };
+                }
+            },
+            .down => {
+                const x1 = bounded(x + scanSize);
+                const x2 = bounded(x - scanSize);
+                for (0..@intCast(x1 - x2 + 1)) |i| {
+                    vertexes[i] = ritd.Position{ .x = x1 - @as(i8, @intCast(i)), .y = bounded(y + scanSize) };
+                }
+            },
+            .right => {
+                const y1 = bounded(y - scanSize);
+                const y2 = bounded(y + scanSize);
+                for (0..@intCast(y2 - y1 + 1)) |i| {
+                    vertexes[i] = ritd.Position{ .x = x + scanSize, .y = y1 + @as(i8, @intCast(i)) };
+                }
+            },
         }
+
+        reverseDrawTriangle(&self.vision_map, self.pos, &vertexes);
     }
 };
+
+fn bounded(c: i8) i8 {
+    return std.math.clamp(c, 0, ritd.tiles_amount);
+}
+
+fn reverseDrawTriangle(map: *VisionMap, a: Position, vertexes: *[ritd.tiles_amount]?Position) void {
+    for (vertexes) |opt_vertex| {
+        if (opt_vertex) |vertex| {
+            plotLine(map, a, vertex);
+        }
+    }
+}
+
+fn plotLine(map: *VisionMap, a: Position, b: Position) void {
+    var x0 = a.x;
+    const x1 = b.x;
+    var y0 = a.y;
+    const y1 = b.y;
+
+    const dx = @abs(x1 - x0);
+    const sx: i8 = if (x0 < x1) 1 else -1;
+    const dy = -@as(i16, @abs(y1 - y0));
+    const sy: i8 = if (y0 < y1) 1 else -1;
+
+    var err = dx + dy;
+
+    while (true) {
+        map[@intCast(x0)][@intCast(y0)] = true;
+        // check for rock
+        const e2 = 2 * err;
+
+        if (e2 >= dy) {
+            if (x0 == x1) break;
+            err += dy;
+            x0 += sx;
+        }
+
+        if (e2 <= dx) {
+            if (y0 == y1) break;
+            err += dx;
+            y0 += sy;
+        }
+    }
+}

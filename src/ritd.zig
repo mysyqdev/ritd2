@@ -11,8 +11,8 @@ pub const tiles_amount = virtual_width / tile_size;
 pub const max_tiles = tiles_amount * tiles_amount;
 
 pub const Position = struct {
-    x: u8,
-    y: u8,
+    x: i8,
+    y: i8,
 };
 
 pub const Direction = enum {
