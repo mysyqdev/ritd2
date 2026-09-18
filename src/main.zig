@@ -147,7 +147,7 @@ fn handleControls(
     }
 
     if (rl.IsKeyPressed(rl.KEY_SPACE)) {
-        rover.scan();
+        rover.scan(rocks.*);
     }
 
     if (rl.IsMouseButtonPressed(rl.MOUSE_LEFT_BUTTON)) {

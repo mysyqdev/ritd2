@@ -5,8 +5,8 @@
 - [x] Movable rocks like Sokoban
 - [x] Batteries
 - [ ] Gears
-- [ ] Level editor
-- [ ] Scan doesn't go through rocks
+- [~] Level editor
+- [x] Scan doesn't go through rocks
 
 
 ## Inspirations

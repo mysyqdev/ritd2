@@ -1,5 +1,6 @@
 const std = @import("std");
 const ritd = @import("./ritd.zig");
+const Rock = @import("./Rock.zig").Rock;
 const Position = ritd.Position;
 const Direction = ritd.Direction;
 
@@ -42,7 +43,7 @@ pub const Rover = struct {
         }
     }
 
-    pub fn scan(self: *Rover) void {
+    pub fn scan(self: *Rover, rocks: std.ArrayList(Rock)) void {
         const x = self.pos.x;
         const y = self.pos.y;
         self.battery -= 20;
@@ -83,7 +84,11 @@ pub const Rover = struct {
             },
         }
 
-        reverseDrawTriangle(&self.vision_map, self.pos, &vertexes);
+        for (vertexes) |opt_vertex| {
+            if (opt_vertex) |vertex| {
+                plotLine(&self.vision_map, self.pos, vertex, rocks);
+            } else break;
+        }
     }
 };
 
@@ -91,15 +96,7 @@ fn bounded(c: i8) i8 {
     return std.math.clamp(c, 0, ritd.tiles_amount);
 }
 
-fn reverseDrawTriangle(map: *VisionMap, a: Position, vertexes: *[ritd.tiles_amount]?Position) void {
-    for (vertexes) |opt_vertex| {
-        if (opt_vertex) |vertex| {
-            plotLine(map, a, vertex);
-        }
-    }
-}
-
-fn plotLine(map: *VisionMap, a: Position, b: Position) void {
+fn plotLine(map: *VisionMap, a: Position, b: Position, rocks: std.ArrayList(Rock)) void {
     var x0 = a.x;
     const x1 = b.x;
     var y0 = a.y;
@@ -112,11 +109,14 @@ fn plotLine(map: *VisionMap, a: Position, b: Position) void {
 
     var err = dx + dy;
 
-    while (true) {
+    outer: while (true) {
         map[@intCast(x0)][@intCast(y0)] = true;
         // check for rock
-        const e2 = 2 * err;
+        for (rocks.items) |rock| {
+            if (rock.pos.x == x0 and rock.pos.y == y0) break :outer;
+        }
 
+        const e2 = 2 * err;
         if (e2 >= dy) {
             if (x0 == x1) break;
             err += dy;
