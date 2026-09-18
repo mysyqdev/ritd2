@@ -7,7 +7,7 @@ const Direction = ritd.Direction;
 const VisionMap = [ritd.tiles_amount][ritd.tiles_amount]bool; // true == visible
 
 pub const Rover = struct {
-    pos: ritd.Position,
+    pos: Position,
     battery: i8,
     direction: Direction,
     vision_map: VisionMap,
@@ -58,28 +58,28 @@ pub const Rover = struct {
                 const x1 = bounded(x - scanSize);
                 const x2 = bounded(x + scanSize);
                 for (0..@intCast(x2 - x1 + 1)) |i| {
-                    vertexes[i] = ritd.Position{ .x = x1 + @as(i8, @intCast(i)), .y = bounded(y - scanSize) };
+                    vertexes[i] = Position{ .x = x1 + @as(i8, @intCast(i)), .y = bounded(y - scanSize) };
                 }
             },
             .left => {
                 const y1 = bounded(y + scanSize);
                 const y2 = bounded(y - scanSize);
                 for (0..@intCast(y1 - y2 + 1)) |i| {
-                    vertexes[i] = ritd.Position{ .x = x - scanSize, .y = y1 - @as(i8, @intCast(i)) };
+                    vertexes[i] = Position{ .x = x - scanSize, .y = y1 - @as(i8, @intCast(i)) };
                 }
             },
             .down => {
                 const x1 = bounded(x + scanSize);
                 const x2 = bounded(x - scanSize);
                 for (0..@intCast(x1 - x2 + 1)) |i| {
-                    vertexes[i] = ritd.Position{ .x = x1 - @as(i8, @intCast(i)), .y = bounded(y + scanSize) };
+                    vertexes[i] = Position{ .x = x1 - @as(i8, @intCast(i)), .y = bounded(y + scanSize) };
                 }
             },
             .right => {
                 const y1 = bounded(y - scanSize);
                 const y2 = bounded(y + scanSize);
                 for (0..@intCast(y2 - y1 + 1)) |i| {
-                    vertexes[i] = ritd.Position{ .x = x + scanSize, .y = y1 + @as(i8, @intCast(i)) };
+                    vertexes[i] = Position{ .x = x + scanSize, .y = y1 + @as(i8, @intCast(i)) };
                 }
             },
         }
