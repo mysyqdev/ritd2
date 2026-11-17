@@ -15,6 +15,7 @@ const Object = enum {
 };
 
 var current_obj: Object = .rock;
+var show_clouds = true;
 
 pub fn main() void {
     rl.InitWindow(ritd.window_width, ritd.window_height, "Rover In The Dark 2");
@@ -60,10 +61,12 @@ pub fn main() void {
             for (batteries.items) |battery| {
                 rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
             }
-            for (rover.vision_map, 0..) |column, x| {
-                for (column, 0..) |cell, y| {
-                    if (!cell) {
-                        rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.BLACK);
+            if (show_clouds) {
+                for (rover.vision_map, 0..) |column, x| {
+                    for (column, 0..) |cell, y| {
+                        if (!cell) {
+                            rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.BLACK);
+                        }
                     }
                 }
             }
@@ -161,5 +164,9 @@ fn handleControls(
             .rock => rocks.appendAssumeCapacity(Rock{ .pos = obj_pos }),
             .battery => batteries.appendAssumeCapacity(Battery{ .pos = obj_pos }),
         }
+    }
+
+    if (rl.IsKeyPressed(rl.KEY_M)) {
+        show_clouds = !show_clouds;
     }
 }
