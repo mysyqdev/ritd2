@@ -32,27 +32,31 @@ pub fn build(b: *std.Build) !void {
     if (target.query.os_tag == .emscripten) {
         const emsdk = rl.emsdk;
         const wasm = b.addLibrary(.{
-            .name = "main",
+            .name = "index",
             .root_module = exe_mod,
         });
 
         const install_dir: std.Build.InstallDir = .{ .custom = "web" };
+        const html_filename = b.fmt("{s}.html", .{wasm.name});
         const emcc_flags = emsdk.emccDefaultFlags(b.allocator, .{ .optimize = optimize });
         const emcc_settings = emsdk.emccDefaultSettings(b.allocator, .{ .optimize = optimize });
 
-        const emcc_step = emsdk.emccStep(b, raylib_artifact, wasm, .{
+        const emcc_step = try emsdk.emccStep(b, &.{}, &.{ raylib_artifact, wasm }, .{
             .optimize = optimize,
             .flags = emcc_flags,
             .settings = emcc_settings,
-            .shell_file_path = emsdk.shell(raylib_dep),
+            // .shell_file_path = raylib_dep.builder.dependency("raylib", .{}).path("src/shell.html"),
+            .shell_file_path = b.path("../../raylib/src/minshell.html"),
             .install_dir = install_dir,
+            // .preload_paths = &.{.{ .src_path = b.path("resources"), .virtual_path = "resources" }},
+            .out_file_name = html_filename,
         });
+
         b.getInstallStep().dependOn(emcc_step);
 
-        const html_filename = try std.fmt.allocPrint(b.allocator, "{s}.html", .{wasm.name});
-        const emrun_step = emsdk.emrunStep(
+        const emrun_step = try emsdk.emrunStep(
             b,
-            b.getInstallPath(install_dir, html_filename),
+            b.graph.path(.install_prefix, b.fmt("web/{s}", .{html_filename})),
             &.{},
         );
 
