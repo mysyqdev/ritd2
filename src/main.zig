@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+const builtin = @import("builtin");
 const ritd = @import("./ritd.zig");
 const Rover = @import("./Rover.zig").Rover;
 const Rock = @import("./Rock.zig").Rock;
@@ -17,73 +18,86 @@ const Object = enum {
 var current_obj: Object = .rock;
 var show_clouds = true;
 
-pub fn main() void {
+var render_texture: rl.RenderTexture2D = undefined;
+var player = Rover{
+    .pos = Position{ .x = 8, .y = 8 },
+    .battery = 100,
+    .direction = .up,
+    .vision_map = @splat(@splat(false)),
+};
+var buffer: [ritd.max_tiles]u8 = undefined;
+var fba = std.heap.FixedBufferAllocator.init(&buffer);
+const allocator = fba.allocator();
+
+var rcks: std.ArrayList(Rock) = undefined;
+
+var btteries: std.ArrayList(Battery) = undefined;
+
+pub fn main() anyerror!void {
     rl.InitWindow(ritd.window_width, ritd.window_height, "Rover In The Dark 2");
     defer rl.CloseWindow();
-    rl.SetTargetFPS(60);
-
-    const render_texture = rl.LoadRenderTexture(ritd.virtual_width, ritd.virtual_height);
+    render_texture = rl.LoadRenderTexture(ritd.virtual_width, ritd.virtual_height);
     defer rl.UnloadRenderTexture(render_texture);
+
     rl.SetTextureFilter(render_texture.texture, rl.TEXTURE_FILTER_POINT);
 
-    var rover = Rover{
-        .pos = Position{ .x = 8, .y = 8 },
-        .battery = 100,
-        .direction = .up,
-        .vision_map = @splat(@splat(false)),
-    };
+    rcks = std.ArrayList(Rock).initCapacity(allocator, 10) catch unreachable;
+    rcks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 4, .y = 4 } });
+    rcks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 7, .y = 7 } });
+    defer rcks.deinit(allocator);
 
-    var buffer: [ritd.max_tiles]u8 = undefined;
-    var fba = std.heap.FixedBufferAllocator.init(&buffer);
-    const allocator = fba.allocator();
+    btteries = std.ArrayList(Battery).initCapacity(allocator, 5) catch unreachable;
+    btteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
+    btteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
+    defer btteries.deinit(allocator);
 
-    var rocks = std.ArrayList(Rock).initCapacity(allocator, 10) catch unreachable;
-    defer rocks.deinit(allocator);
-    rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 4, .y = 4 } });
-    rocks.appendAssumeCapacity(Rock{ .pos = Position{ .x = 7, .y = 7 } });
+    if (builtin.os.tag == .emscripten) {
+        std.os.emscripten.emscripten_set_main_loop(@ptrCast(&updateDrawFrame), 0, 1);
+    } else {
+        rl.SetTargetFPS(60);
 
-    var batteries = std.ArrayList(Battery).initCapacity(allocator, 5) catch unreachable;
-    defer batteries.deinit(allocator);
-    batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 2, .y = 2 } });
-    batteries.appendAssumeCapacity(Battery{ .pos = Position{ .x = 8, .y = 2 } });
+        while (!rl.WindowShouldClose()) {
+            updateDrawFrame();
+        }
+    }
+}
 
-    while (!rl.WindowShouldClose()) {
-        handleControls(&rover, &rocks, &batteries);
+fn updateDrawFrame() callconv(.c) void {
+    handleControls(&player, &rcks, &btteries);
 
-        {
-            rl.BeginTextureMode(render_texture);
-            defer rl.EndTextureMode();
-            rl.ClearBackground(rl.RED);
-            rl.DrawRectangle(rover.pos.x * 8, rover.pos.y * 8, 8, 8, rl.GREEN);
-            for (rocks.items) |rock| {
-                rl.DrawRectangle(rock.pos.x * 8, rock.pos.y * 8, 8, 8, rl.BROWN);
-            }
-            for (batteries.items) |battery| {
-                rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
-            }
-            if (show_clouds) {
-                for (rover.vision_map, 0..) |column, x| {
-                    for (column, 0..) |cell, y| {
-                        if (!cell) {
-                            rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.BLACK);
-                        }
+    {
+        rl.BeginTextureMode(render_texture);
+        defer rl.EndTextureMode();
+        rl.ClearBackground(rl.RED);
+        rl.DrawRectangle(player.pos.x * 8, player.pos.y * 8, 8, 8, rl.GREEN);
+        for (rcks.items) |rock| {
+            rl.DrawRectangle(rock.pos.x * 8, rock.pos.y * 8, 8, 8, rl.BROWN);
+        }
+        for (btteries.items) |battery| {
+            rl.DrawRectangle(battery.pos.x * 8, battery.pos.y * 8, 8, 8, rl.DARKBLUE);
+        }
+        if (show_clouds) {
+            for (player.vision_map, 0..) |column, x| {
+                for (column, 0..) |cell, y| {
+                    if (!cell) {
+                        rl.DrawRectangle(@intCast(x * 8), @intCast(y * 8), 8, 8, rl.BLACK);
                     }
                 }
             }
         }
-
-        rl.BeginDrawing();
-        defer rl.EndDrawing();
-        rl.DrawTexturePro(
-            render_texture.texture,
-            rl.Rectangle{ .x = 0, .y = 0, .width = ritd.virtual_width, .height = -ritd.virtual_height },
-            rl.Rectangle{ .x = 0, .y = 0, .width = ritd.window_width, .height = ritd.window_height },
-            rl.Vector2{ .x = 0, .y = 0 },
-            0,
-            rl.WHITE,
-        );
-        rl.DrawText(rl.TextFormat("%i", rover.battery), 10, 10, 50, rl.DARKBLUE);
     }
+
+    rl.BeginDrawing();
+    defer rl.EndDrawing();
+    rl.DrawTexturePro(
+        render_texture.texture,
+        rl.Rectangle{ .x = 0, .y = 0, .width = ritd.virtual_width, .height = -ritd.virtual_height },
+        rl.Rectangle{ .x = 0, .y = 0, .width = ritd.window_width, .height = ritd.window_height },
+        rl.Vector2{ .x = 0, .y = 0 },
+        0,
+        rl.WHITE,
+    );
+    rl.DrawText(rl.TextFormat("%i", player.battery), 10, 10, 50, rl.DARKBLUE);
 }
 
 fn handleControls(
