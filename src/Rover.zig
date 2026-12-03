@@ -49,7 +49,7 @@ pub const Rover = struct {
         self.battery -= 20;
         self.vision_map = @splat(@splat(false)); // reset the map
 
-        const scanSize = 4;
+        const scanSize = 5;
         var vertexes: [ritd.tiles_amount]?Position = @splat(null);
 
         // Reverse draw triangle with collision detection
